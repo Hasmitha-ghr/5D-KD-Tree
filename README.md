@@ -31,18 +31,6 @@ During a search, the KD-Tree prunes unnecessary branches whenever it is guarante
 
 ---
 
-## Features
-
-- Generates 200 random points in a 5-dimensional space
-- Builds a KD-Tree recursively
-- Performs radius-based searches
-- Supports Euclidean, Manhattan, and Chebyshev distance metrics
-- Verifies results using a brute-force search
-- Implemented using arrays, structs, pointers, and recursion
-- Does not use classes or `std::vector`
-
----
-
 ## Implementation Details
 
 The project uses only fundamental C++ concepts:
@@ -81,15 +69,6 @@ max(|x1-y1|, |x2-y2|, ..., |x5-y5|)
 
 ---
 
-## Project Structure
-
-```
-5D-KD-Tree/
-│── kdtree.cpp
-│── README.md
-```
-
----
 
 ## Compilation
 
