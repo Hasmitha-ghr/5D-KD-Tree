@@ -1,140 +1,185 @@
-# KD-Tree Radius Search in 5D
+# 5D KD-Tree for Spatial Search
 
-## Overview
+A C++ implementation of a 5-Dimensional KD-Tree developed as part of a Data Structures and Algorithms course project.
 
-This project implements a **5-dimensional KD-Tree** in C++ to perform efficient radius-based searches on multidimensional data. The program generates **200 random points** in a 5D space, builds a KD-Tree, and searches for all points that lie within a specified radius of a given query point.
+The project explores how KD-Trees can be used to efficiently search multidimensional data by reducing unnecessary comparisons. It supports nearest-neighbour search, radius-based search, orthogonal range search, and point insertion.
 
-To verify correctness, the KD-Tree results are compared with a brute-force implementation.
+## Features
 
-The project supports the following distance metrics:
-
-- Euclidean Distance
-- Manhattan Distance
-- Chebyshev (Max Norm) Distance
-
----
-
-## What is a KD-Tree?
-
-A **KD-Tree (K-Dimensional Tree)** is a binary tree used to organize points in a multidimensional space.
-
-Since this project uses **5-dimensional points**, the tree cycles through each dimension while splitting the data:
-
-- Level 0 → Dimension 0
-- Level 1 → Dimension 1
-- Level 2 → Dimension 2
-- Level 3 → Dimension 3
-- Level 4 → Dimension 4
-- Level 5 → Dimension 0 (repeats)
-
-During a search, the KD-Tree prunes unnecessary branches whenever it is guaranteed that they cannot contain valid points, making the search much faster than checking every point individually.
-
----
-
-## Implementation Details
-
-The project uses only fundamental C++ concepts:
-
-- 2D arrays to store the dataset
-- `struct` for KD-Tree nodes
-- Pointers for connecting child nodes
-- Recursive algorithms for tree construction and searching
-- `qsort()` for sorting points along the current splitting dimension
-- `rand()` and `srand()` for generating random points
-- Brute-force search for result verification
-
-No STL containers or object-oriented features are used.
-
----
+- Balanced KD-Tree construction 
+- Five-dimensional point representation
+- Dynamic point insertion
+- Nearest-neighbour search
+- Radius-based search
+- Orthogonal range search
+- Branch-and-bound pruning
+- Brute-force verification of search results
 
 ## Distance Metrics
 
-### Euclidean Distance
+The project supports three distance metrics:
 
-```
-sqrt((x1-y1)^2 + (x2-y2)^2 + ... + (x5-y5)^2)
-```
+- **Euclidean Distance:** Straight-line distance between two points.
+- **Manhattan Distance:** Sum of absolute differences across all dimensions.
+- **Max Norm Distance:** Maximum absolute difference across all dimensions.
 
-### Manhattan Distance
+## How It Works
 
-```
-|x1-y1| + |x2-y2| + ... + |x5-y5|
-```
+### 1. KD-Tree Construction
 
-### Chebyshev (Max Norm) Distance
+The program generates 200 random 5-dimensional points with coordinates ranging from -10 to 10.
 
-```
-max(|x1-y1|, |x2-y2|, ..., |x5-y5|)
-```
+At each recursive level, the tree selects a splitting dimension using:
 
----
+    axis = depth % DIM
 
+The median point is selected using `nth_element()` to construct a balanced tree without fully sorting the points at every level.
 
-## Compilation
+### 2. Nearest-Neighbour Search
 
-Using g++:
+The algorithm finds the closest point to the given query point using Euclidean distance.
+
+It first searches the nearer subtree and visits the opposite subtree only if it could contain a closer point.
+
+### 3. Radius-Based Search
+
+Finds all points within a given radius of the query point.
+
+The search supports Euclidean, Manhattan, and Max Norm distances.
+
+### 4. Orthogonal Range Search
+
+Finds all points that lie within the specified lower and upper bounds in all five dimensions.
+
+Subtrees that cannot contain points within the given range are skipped.
+
+### 5. Point Insertion
+
+A new 5D point can be inserted into the existing tree by comparing its coordinate along the current splitting dimension.
+
+The tree is not automatically rebalanced after insertion.
+
+## Complexity Analysis
+
+| Operation | Time Complexity |
+|---|---|
+| Tree Construction | O(n log n) average |
+| Point Insertion | O(log n) when balanced |
+| Nearest-Neighbour Search | O(log n) average under suitable assumptions |
+| Nearest-Neighbour Search (Worst Case) | O(n) |
+| Range Search (Worst Case) | O(n) |
+| Brute-Force Search | O(n) |
+
+**Space Complexity:** O(n)
+
+## Verification
+
+The KD-Tree search results are compared with brute-force results to verify correctness.
+
+The program verifies:
+
+- Radius search for all three distance metrics
+- Nearest-neighbour search
+- Orthogonal range search
+- Nearest-neighbour search after insertion
+
+The program prints `PASS` when the results match and `FAIL` otherwise.
+
+## How to Run
+
+### Requirements
+
+- C++ compiler (GCC or G++)
+- C++11 or later
+
+### Compile
 
 ```bash
-g++ kdtree.cpp -o kdtree
+g++ -std=c++11 main.cpp -o kdtree
 ```
 
----
-
-## Running the Program
+### Run
 
 ```bash
 ./kdtree
 ```
 
-The program asks for:
+On Windows:
 
-- A 5-dimensional query point
-- A search radius
-
-Example input:
-
-```
-1.5 -2 3 0.5 -4
-7.5
+```bash
+kdtree.exe
 ```
 
----
+## Sample Input
 
-## Sample Output
+Query point:
 
-```
-Euclidean Distance
-KD Tree answer count = 2
-Brute force count    = 2
-Verification: PASS
-
-Manhattan Distance
-KD Tree answer count = 0
-Brute force count    = 0
-Verification: PASS
-
-Max Norm Distance
-KD Tree answer count = 28
-Brute force count    = 28
-Verification: PASS
+```text
+1 2 3 4 5
 ```
 
----
+Radius:
 
-## Conclusion
-
-The implementation shows that the same KD-Tree search strategy can be used with **Euclidean**, **Manhattan**, and **Chebyshev** distances by changing only the distance calculation.
-
-For every search, the KD-Tree output is verified against a brute-force implementation to ensure correctness.
-
----
-
-## Notes
-
-The random number generator is initialized with:
-
-```cpp
-srand(42);
+```text
+5
 ```
 
-Using a fixed seed ensures that the same set of random points is generated each time, making the program easier to test and verify.
+Lower bounds:
+
+```text
+-5 -5 -5 -5 -5
+```
+
+Upper bounds:
+
+```text
+5 5 5 5 5
+```
+
+New point for insertion:
+
+```text
+1 2 3 4 5
+```
+
+## Project Structure
+
+```text
+5D-KD-Tree/
+├── main.cpp
+└── README.md
+```
+
+## Technologies Used
+
+- C++
+- Standard Template Library (STL)
+- Recursion
+- Dynamic Memory Allocation
+- Spatial Searching
+- Branch-and-Bound Pruning
+
+## Learning Outcomes
+
+Through this project, I gained a better understanding of:
+
+- Multidimensional data structures
+- Recursive tree construction
+- Spatial search algorithms
+- Branch-and-bound techniques
+- Time and space complexity analysis
+- Comparing optimized algorithms with brute-force approaches
+
+## Future Improvements
+
+- Automatic tree rebalancing after insertion
+- K-nearest-neighbour search
+- Runtime benchmarking
+- Support for larger datasets
+- Configurable number of dimensions
+
+## Course Information
+
+**Course:** Data Structures and Algorithms
+
+**Project Type:** Course Project
